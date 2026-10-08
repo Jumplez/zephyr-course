@@ -7,6 +7,7 @@ manifest:
       revision: v4.2.0
       import:
         name-allowlist:
+          - hal_renesas 
           - cmsis_6
           - hal_nxp
           - hal_stm32
