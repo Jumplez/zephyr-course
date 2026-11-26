@@ -1,0 +1,6 @@
+if BOARD_SCRATCH_EK_RA8D1
+
+config BOARD
+    default "scratch_ek_ra8d1"
+
+endif # BOARD_SCRATCH_EK_RA8D1

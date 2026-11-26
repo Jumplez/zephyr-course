@@ -1,0 +1,6 @@
+board:
+  name: scratch_ek_ra8d1
+  full_name: SCRATCH EK-RA8D1
+  vendor: renesas
+  socs:
+    - name: r7fa8d1bhecbd
