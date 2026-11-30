@@ -106,7 +106,7 @@ SHELL_STATIC_SUBCMD_SET_CREATE(sub_sensor,
 	SHELL_CMD(fetch, NULL, "Fetch a sample (turns LED ON)", cmd_sensor_fetch),
 	SHELL_CMD(read, NULL, "Read sensor channel (turns LED OFF)", cmd_sensor_read),
 	SHELL_CMD(info, NULL, "Print device name and ready state", cmd_sensor_info),
-    SHELL_CMD_ARG(set, NULL, "Set custom driver parameter <0..100>", cmd_sensor_set, 2, 0),
+    SHELL_CMD_ARG(set, NULL, "Set custom driver parameter <0..100>", cmd_sensor_set, 2, 0), // enforces exactly 2 arguments, such as set(1) x(2)
 	SHELL_SUBCMD_SET_END
 );
 
