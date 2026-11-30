@@ -62,9 +62,9 @@ static int led_sensor_channel_get(const struct device *dev, enum sensor_channel 
 	}
 
 	data->led_state = 0;
-	val->val1 = 0;
+	val->val1 = data->custom_param;
 	val->val2 = 0;
-	LOG_INF("channel_get: LED OFF");
+	LOG_INF("channel_get: LED OFF (returned val1=%d)", val->val1);
 	return 0;
 }
 
