@@ -1,33 +1,79 @@
-#include <zephyr/drivers/gpio.h>
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/sensor.h>
-#include <zephyr/logging/log.h>
-#include <our_drivers/led_sensor.h>
+#include <zephyr/shell/shell.h>
 
-LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
+static const struct device *const led_dev = DEVICE_DT_GET_ANY(our_led_sensor);
 
-int main(void)
+static int cmd_sensor_fetch(const struct shell *sh, size_t argc, char **argv)
 {
-	const struct device *dev = DEVICE_DT_GET_ANY(our_led_sensor);
-	struct sensor_value val;
-    int32_t counter = 1;
+	ARG_UNUSED(argc);
+	ARG_UNUSED(argv);
 
-	if (!device_is_ready(dev)) {
-		LOG_ERR("LED sensor device not ready");
+	if (!device_is_ready(led_dev)) {
+		shell_error(sh, "Sensor device not ready");
 		return -ENODEV;
 	}
 
-    LOG_INF("LED sensor ready, starting blink + custom API loop...");
-    while (1) {
-		led_sensor_set_custom_param(dev, counter++);
+	int ret = sensor_sample_fetch(led_dev);
+	if (ret < 0) {
+		shell_error(sh, "sensor_sample_fetch failed (%d)", ret);
+		return ret;
+	}
 
-		sensor_sample_fetch(dev);
-		k_sleep(K_MSEC(500));
+	shell_print(sh, "Sample fetched (LED ON)");
+	return 0;
+}
 
-		sensor_channel_get(dev, SENSOR_CHAN_ALL, &val);
-		LOG_INF("Read back via sensor_channel_get: val1=%d", val.val1);
-		k_sleep(K_MSEC(500));
+static int cmd_sensor_read(const struct shell *sh, size_t argc, char **argv)
+{
+	ARG_UNUSED(argc);
+	ARG_UNUSED(argv);
+
+	if (!device_is_ready(led_dev)) {
+		shell_error(sh, "Sensor device not ready");
+		return -ENODEV;
+	}
+
+	struct sensor_value val;
+	int ret = sensor_channel_get(led_dev, SENSOR_CHAN_ALL, &val);
+	if (ret < 0) {
+		shell_error(sh, "sensor_channel_get failed (%d)", ret);
+		return ret;
+	}
+
+	shell_print(sh, "Sensor value: val1=%d, val2=%d (LED OFF)", val.val1, val.val2);
+	return 0;
+}
+
+static int cmd_sensor_info(const struct shell *sh, size_t argc, char **argv)
+{
+	ARG_UNUSED(argc);
+	ARG_UNUSED(argv);
+
+	if (led_dev == NULL) {
+		shell_error(sh, "Sensor device not found in Devicetree");
+		return -ENODEV;
+	}
+
+	shell_print(sh, "Device name: %s", led_dev->name);
+	shell_print(sh, "Ready state: %s", device_is_ready(led_dev) ? "READY" : "NOT READY");
+	return 0;
+}
+
+SHELL_STATIC_SUBCMD_SET_CREATE(sub_sensor,
+	SHELL_CMD(fetch, NULL, "Fetch a sample (turns LED ON)", cmd_sensor_fetch),
+	SHELL_CMD(read, NULL, "Read sensor channel (turns LED OFF)", cmd_sensor_read),
+	SHELL_CMD(info, NULL, "Print device name and ready state", cmd_sensor_info),
+	SHELL_SUBCMD_SET_END
+);
+
+SHELL_CMD_REGISTER(sensor, &sub_sensor, "LED sensor commands", NULL);
+
+int main(void)
+{
+	if (!device_is_ready(led_dev)) {
+		printk("Warning: LED sensor device not ready at boot\n");
 	}
 
 	return 0;
