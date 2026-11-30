@@ -5,6 +5,7 @@
 #include <zephyr/drivers/sensor.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#include <our_drivers/led_sensor.h>
 
 LOG_MODULE_REGISTER(led_sensor, CONFIG_SENSOR_LOG_LEVEL);
 
@@ -14,7 +15,21 @@ struct led_sensor_config {
 
 struct led_sensor_data {
 	int32_t led_state;
+	int32_t custom_param;
 };
+
+int led_sensor_set_custom_param(const struct device *dev, int32_t value)
+{
+	if (!device_is_ready(dev)) {
+		return -ENODEV;
+	}
+
+	struct led_sensor_data *data = dev->data;
+	data->custom_param = value;
+
+	LOG_INF("Custom extension API called: custom_param updated to %d", data->custom_param);
+	return 0;
+}
 
 static int led_sensor_sample_fetch(const struct device *dev, enum sensor_channel chan)
 {
@@ -61,6 +76,7 @@ static DEVICE_API(sensor, led_sensor_api) = {
 static int led_sensor_init(const struct device *dev)
 {
 	const struct led_sensor_config *cfg = dev->config;
+	struct led_sensor_data *data = dev->data;
 
 	if (!gpio_is_ready_dt(&cfg->led)) {
 		LOG_ERR("LED GPIO device not ready");
