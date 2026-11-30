@@ -2,4 +2,10 @@
     aliases{
         app-led = &led1;
     };
+
+    my_led_sensor: led_sensor{
+        compatible = "our,led-sensor";
+        led-gpios = <&ioport6 0 GPIO_ACTIVE_HIGH>;
+        status = "okay";
+    };
 };

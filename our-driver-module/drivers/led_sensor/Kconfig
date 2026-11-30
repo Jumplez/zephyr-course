@@ -1,0 +1,8 @@
+menuconfig LED_SENSOR
+    bool "Custom LED sensor driver"
+    default y
+    depends on DT_HAS_OUR_LED_SENSOR_ENABLED
+    select GPIO
+    select SENSOR
+    help
+        enable the custom LED driver implementing the Zephyr Sensor API.

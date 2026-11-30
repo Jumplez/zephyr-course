@@ -1,0 +1,9 @@
+description: Custom LED sensor driver binding
+compatible: "our,led-sensor"
+include: base.yaml
+
+properties: 
+  led-gpios:
+    type: phandle-array
+    required: true
+    description: GPIO pin connected to the on-board LED
