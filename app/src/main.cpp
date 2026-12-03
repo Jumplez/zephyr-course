@@ -2,7 +2,15 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
+#include <zephyr/drivers/gpio.h>
+#include <zephyr/kernel.h>
+#include <zephyr/logging/log.h>
+
+#ifdef CONFIG_LED_BLINK_SLEEP_TIME_MS
+#define SLEEP_TIME_MS CONFIG_LED_BLINK_SLEEP_TIME_MS
+#else
 #define SLEEP_TIME_MS 1000
+#endif
 
 /* The devicetree node identifier for the "led0" alias. */
 #define LED_NODE DT_ALIAS(led0)
